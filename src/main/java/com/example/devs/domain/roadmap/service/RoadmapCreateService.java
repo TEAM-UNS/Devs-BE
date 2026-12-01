@@ -14,6 +14,8 @@ import com.example.devs.domain.skill.exception.SkillNotFoundException;
 import com.example.devs.domain.tech_field.domain.TechField;
 import com.example.devs.domain.tech_field.domain.repository.TechFieldRepository;
 import com.example.devs.domain.tech_field.exception.MajorNotFoundException;
+import com.example.devs.domain.user.domain.repository.UserRepository;
+import com.example.devs.domain.user.exception.UserNotFoundException;
 import com.example.devs.domain.user.facade.UserFacade;
 import com.example.devs.global.error.exception.ErrorCode;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -47,6 +49,7 @@ public class RoadmapCreateService {
     private static final Duration DAILY_CREATE_EXPIRATION = Duration.ofDays(1);
 
     private final UserFacade userFacade;
+    private final UserRepository userRepository;
     private final TechFieldRepository techFieldRepository;
     private final SkillRepository skillRepository;
     private final RoadmapRepository roadmapRepository;
@@ -67,14 +70,18 @@ public class RoadmapCreateService {
             throw new RoadmapAlreadyGeneratingException();
         }
 
-        if (roadmapRepository.countByUserId(userId) >= MAX_ROADMAP_COUNT) {
+        boolean admin = userRepository.findById(userId)
+                .orElseThrow(UserNotFoundException::new)
+                .isAdmin();
+
+        if (!admin && roadmapRepository.countByUserId(userId) >= MAX_ROADMAP_COUNT) {
             throw new RoadmapLimitExceededException();
         }
 
         String dailyCreateKey = DAILY_CREATE_KEY_PREFIX + userId + ":"
                 + LocalDate.now(SEOUL).format(DateTimeFormatter.BASIC_ISO_DATE);
         String dailyCreateCount = redisTemplate.opsForValue().get(dailyCreateKey);
-        if (dailyCreateCount != null && Integer.parseInt(dailyCreateCount) >= DAILY_CREATE_LIMIT) {
+        if (!admin && dailyCreateCount != null && Integer.parseInt(dailyCreateCount) >= DAILY_CREATE_LIMIT) {
             throw new RoadmapDailyLimitExceededException();
         }
 
