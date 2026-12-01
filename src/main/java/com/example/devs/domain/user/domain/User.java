@@ -57,6 +57,12 @@ public class User {
     private boolean majorReportSubscribed;
 
     @Builder.Default
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    @ColumnDefault("'USER'")
+    private Role role = Role.USER;
+
+    @Builder.Default
     @ElementCollection
     @CollectionTable(
             name = "tbl_report_subscription",
@@ -78,6 +84,10 @@ public class User {
 
     public void updatePersonalHistory(PersonalHistory personalHistory) {
         this.personalHistory = personalHistory;
+    }
+
+    public boolean isAdmin() {
+        return role == Role.ADMIN;
     }
 
     public static String normalizeEmail(String email) {
