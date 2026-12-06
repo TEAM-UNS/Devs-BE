@@ -34,7 +34,7 @@ public class WeeklyReportMailRenderer {
     private static final String TEMPLATE = loadTemplate();
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{(\\w+)}}");
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy.MM.dd");
-    private static final String SERVICE_URL = "https://kangyu.shop/";
+    private static final String SERVICE_URL = "https://unsdevs.cloud/";
     private static final int BAR_LIMIT = 5;
     private static final int RANK_LIMIT = 8;
     private static final int BAR_MAX_HEIGHT = 100;
